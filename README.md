@@ -15,7 +15,17 @@ problem. Both PyTorch implementations use the same network architecture,
 sampling configuration, and training budget. We evaluate shock position,
 transition width, and error relative to the analytical inviscid entropy solution.
 
-[Experiment](#what-one-experiment-contains) · [Problem and data](#problem-and-training-data) · [Network and loss](#network-and-loss) · [Training](#training-strategy) · [Results](#research-results) · [Run the workflow](#install) · [Documentation](#documentation)
+[Workflows](#pinn-workflows) · [Experiment](#what-one-experiment-contains) · [Problem and data](#problem-and-training-data) · [Network and loss](#network-and-loss) · [Training](#training-strategy) · [Results](#research-results) · [Run the workflow](#install) · [Documentation](#documentation)
+
+## PINN workflows
+
+### Vanilla PINN
+
+![Vanilla PINN training and Burgers shock prediction](assets/animations/vanilla-pinn-workflow.avif)
+
+### Artificial Viscosity PINN
+
+![Artificial viscosity PINN training and Burgers shock prediction](assets/animations/artificial-viscosity-pinn-workflow.avif)
 
 ## What one experiment contains
 
