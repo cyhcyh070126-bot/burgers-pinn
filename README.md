@@ -9,23 +9,49 @@
 
 **Yanghao Chen · Tongji University**
 
-This study compares a standard physics-informed neural network (PINN) with a
-PINN using constant artificial viscosity for a one-dimensional Burgers Riemann
-problem. Both PyTorch implementations use the same network architecture,
-sampling configuration, and training budget. We evaluate shock position,
-transition width, and error relative to the analytical inviscid entropy solution.
+**How accurately can a smooth neural network track a moving discontinuity?**
+The one-dimensional Burgers equation gives us an exact test. A shock travels
+from $x=0$ to $x=0.5$ in one unit of time. We train two physics-informed neural
+networks (PINNs) with the same architecture, sampling scheme, and training
+budget. The second network adds constant artificial viscosity to the PDE residual.
+
+In the [archived runs](#research-results), the model with artificial viscosity
+tracked the shock more closely and reduced the relative $L^2$ error from
+**0.1582 to 0.0248**. Its maximum pointwise error rose from **0.5216 to 0.5548**.
+The [predicted profiles](#prediction-examples) show the difference in transition width.
 
 [Workflows](#pinn-workflows) · [Experiment](#what-one-experiment-contains) · [Problem and data](#problem-and-training-data) · [Network and loss](#network-and-loss) · [Training](#training-strategy) · [Results](#research-results) · [Run the workflow](#install) · [Documentation](#documentation)
 
 ## PINN workflows
 
+Select either animation to pause, change speed, or drag the timeline.
+To run both methods locally, [install the dependencies](#install) and
+[check training and evaluation on the CPU](#quick-execution-check).
+
 ### Vanilla PINN
 
-![Vanilla PINN training and Burgers shock prediction](assets/animations/vanilla-pinn-workflow.avif)
+Follow one interior point through the network. It predicts $u_\theta$ at
+that point, and automatic differentiation gives $u_t$ and $u_x$. Averaging the squared
+residual $r=u_t+u u_x$ over all **512 interior points** in the batch gives
+the PDE loss. Initial and boundary points contribute separate losses.
+
+[![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)][vanilla-player]
+
+[Interactive player][vanilla-player] · [Original GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_standard_pinn_prediction.gif)
 
 ### Artificial Viscosity PINN
 
-![Artificial viscosity PINN training and Burgers shock prediction](assets/animations/artificial-viscosity-pinn-workflow.avif)
+Here automatic differentiation also computes $u_{xx}$. The residual becomes
+$r=u_t+u u_x-\nu u_{xx}$ with $\nu=10^{-3}$. Watch the predicted profile
+near the shock at $x=t/2$. Both animations use the same inviscid solution
+as the reference.
+
+[![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif)][viscosity-player]
+
+[Interactive player][viscosity-player] · [Original GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_artificial_viscosity_pinn_prediction.gif)
+
+[vanilla-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_standard_pinn_prediction.gif&from=cv
+[viscosity-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_artificial_viscosity_pinn_prediction.gif&from=cv
 
 ## What one experiment contains
 
@@ -53,13 +79,16 @@ boundary and 0 at the right. The inviscid entropy shock moves along $x=t/2$.
 
 | Analytical solution profile $u(x,t)$ | Analytical shock trajectory in $(x,t)$ |
 | :---: | :---: |
-| ![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif) | ![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif) |
+| [![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif)][profile-player] | [![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif)][trajectory-player] |
 | Horizontal axis: position $x$; vertical axis: state $u$. The blue step is the exact inviscid solution; the red dashed vertical line marks the shock position at the time shown above the plot. | Horizontal axis: position $x$; vertical axis: physical time $t$. The teal dashed line is the full shock path; the red segment shows the path already traversed, the red dot marks the current position, and the orange horizontal line marks the current time. |
 
-The analytical shock advances from $x=0$ to $x=0.5$ as physical time increases
-from 0 to 1, retaining states 1 and 0 on either side. Each animation contains
-301 frames. Network predictions are shown separately in
-[Prediction examples](#prediction-examples).
+[profile-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_motion.gif&from=cv
+[trajectory-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_trajectory.gif&from=cv
+
+Pause the [profile][profile-player] and [trajectory][trajectory-player] when
+the plots show $t=0.5$. The jump on the left and the red point on the right both
+lie at $x=0.25$. Each animation contains 301 frames. Compare these analytical
+references with the [network predictions](#prediction-examples).
 
 [Static reference at $t=0.5$](assets/figures/inviscid-shock-reference.png) ·
 [PDF](assets/pdf/inviscid-shock-reference.pdf). The shock position is $x=0.25$;
@@ -337,7 +366,7 @@ source_archive/ Exact original source snapshots
 research_scripts/ Reviewed original research and reference scripts
 configs/       Recorded formal defaults
 tests/         Numerical and execution-contract checks
-assets/        Preserved research GIFs/PDFs and PDF previews for this README
+assets/        Workflow animations, analytical references, archived predictions, and figures
 docs/          Illustrated experiment guide, methods, results, and reproducibility
 ```
 
