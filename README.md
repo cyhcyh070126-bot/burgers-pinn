@@ -58,7 +58,7 @@ boundary and 0 at the right. The inviscid entropy shock moves along $x=t/2$.
 
 The analytical shock advances from $x=0$ to $x=0.5$ as physical time increases
 from 0 to 1, retaining states 1 and 0 on either side. Each animation contains
-61 time slices. Network predictions are shown separately in
+301 frames. Network predictions are shown separately in
 [Prediction examples](#prediction-examples).
 
 [Static reference at $t=0.5$](assets/figures/inviscid-shock-reference.png) ·

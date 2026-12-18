@@ -51,7 +51,7 @@ together with the learned approximation.
 | ![Moving analytical Burgers shock profile](../assets/gifs/shock-motion.gif) | ![Analytical Burgers shock trajectory](../assets/gifs/shock-trajectory.gif) |
 | Horizontal axis: position $x$; vertical axis: state $u$. Blue is the exact inviscid step; the red dashed vertical line marks its current shock position. The displayed $t$ is physical time. | Horizontal axis: position $x$; vertical axis: physical time $t$. Teal dashes show the full path; the red segment shows the path already traversed, the red dot marks the current position, and the orange horizontal line marks the current time. |
 
-Both GIFs loop through 61 frames from $t=0$ to $t=1$: the shock moves from
+Both GIFs loop through 301 frames from $t=0$ to $t=1$. The shock moves from
 $x=0$ to $x=0.5$ along $x_s(t)=t/2$, while the two states remain 1 and 0.
 At $t=0.5$, both views locate the shock at $x=0.25$. These are analytical
 reference views; the red markers here indicate the shock, while the red
