@@ -30,10 +30,10 @@ To run both methods locally, [install the dependencies](#install) and
 
 ### Vanilla PINN
 
-Follow one interior point through the network. It predicts $u_\theta$ at
-that point, and automatic differentiation gives $u_t$ and $u_x$. Averaging the squared
-residual $r=u_t+u u_x$ over all **512 interior points** in the batch gives
-the PDE loss. Initial and boundary points contribute separate losses.
+Watch the boundary points, initial points and interior points light up in turn.
+The first two groups compare the network prediction with the prescribed values.
+At the **512 interior points**, automatic differentiation gives $u_t$ and $u_x$
+for the PDE residual $r=u_t+u u_x$.
 
 [![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)][vanilla-player]
 
@@ -145,10 +145,11 @@ $-\nu u_{xx}$ to the displayed inviscid residual.
 | Standard PINN | $r=u_t+u u_x$ |
 | Artificial-viscosity PINN | $r=u_t+u u_x-\nu u_{xx}$, default $\nu=10^{-3}$ |
 
-Automatic differentiation computes the derivatives. Both methods minimize
+Each group contributes the mean of its squared errors. At interior points,
+the error is the PDE residual. Both methods minimize
 
 ```math
-\mathcal{L}=\mathrm{MSE}_{\mathrm{IC}}+\mathrm{MSE}_{\mathrm{BC}}+\mathrm{mean}(r^2)
+\mathcal{L}=\mathcal{L}_{\mathrm{BC}}+\mathcal{L}_{\mathrm{IC}}+\mathcal{L}_{\mathrm{PDE}}
 ```
 
 The three loss weights are 1. Viscosity is a prescribed global coefficient,
