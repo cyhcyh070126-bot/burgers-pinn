@@ -71,9 +71,37 @@ and an example of extracting a profile from the saved field arrays.
 
 ## Problem and training data
 
-The dimensionless domain is $x\in[-1,1]$, $t\in[0,1]$. The initial state is 1
-to the left of zero and 0 to the right. Boundary values remain 1 at the left
-boundary and 0 at the right. The inviscid entropy shock moves along $x=t/2$.
+### A shock moving to the right
+
+Both networks start from the same step on the dimensionless interval $[-1,1]$.
+The reference problem is the inviscid Burgers conservation law,
+
+```math
+\frac{\partial u}{\partial t}+\frac{\partial f(u)}{\partial x}=0,
+\qquad f(u)=\frac{u^2}{2},\qquad 0<t\leq 1.
+```
+
+The initial and boundary values fix the states on either side of the jump.
+
+```math
+u(x,0)=u_0(x)=
+\begin{cases}
+1 & x<0,\\
+0 & x\geq 0,
+\end{cases}
+\qquad
+u(-1,t)=1,\quad u(1,t)=0.
+```
+
+Conservation across the jump gives the Rankine–Hugoniot speed. With left
+state $u_L=1$ and right state $u_R=0$, the shock travels half a unit by $t=1$.
+
+```math
+\frac{\mathrm{d}x_s}{\mathrm{d}t}=
+\frac{f(u_L)-f(u_R)}{u_L-u_R}=\frac12,
+\qquad x_s(t)=\frac{t}{2},\qquad
+u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
+```
 
 ### Analytical reference animations
 
@@ -89,6 +117,8 @@ Pause the [profile][profile-player] and [trajectory][trajectory-player] when
 the plots show $t=0.5$. The jump on the left and the red point on the right both
 lie at $x=0.25$. Each animation contains 301 frames. Compare these analytical
 references with the [network predictions](#prediction-examples).
+
+[![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](assets/pdf/inviscid-shock-reference.pdf)
 
 [Static reference at $t=0.5$](assets/figures/inviscid-shock-reference.png) ·
 [PDF](assets/pdf/inviscid-shock-reference.pdf). The shock position is $x=0.25$;
@@ -145,16 +175,55 @@ $-\nu u_{xx}$ to the displayed inviscid residual.
 | Standard PINN | $r=u_t+u u_x$ |
 | Artificial-viscosity PINN | $r=u_t+u u_x-\nu u_{xx}$, default $\nu=10^{-3}$ |
 
-Each group contributes the mean of its squared errors. At interior points,
-the error is the PDE residual. Both methods minimize
+### From three point sets to one loss
+
+The [training loop](burgers_pinn/core.py#L407-L413) averages each set separately.
+Here $N_b$, $N_i$ and $N_f$ count the boundary, initial and interior points
+in one update. The superscript on a coordinate identifies its set.
+
+**Boundary points.** Each sample lies on one of the two vertical edges.
+The prescribed value is $g(-1,t)=1$ on the left and $g(1,t)=0$ on the right.
+
+```math
+\mathcal L_{\mathrm{BC}}=
+\frac{1}{N_b}\sum_{j=1}^{N_b}
+\left[u_\theta(x_j^b,t_j^b)-g(x_j^b,t_j^b)\right]^2.
+```
+
+**Initial points.** Along the bottom edge, each prediction is compared
+with the initial step at the same position.
+
+```math
+\mathcal L_{\mathrm{IC}}=
+\frac{1}{N_i}\sum_{j=1}^{N_i}
+\left[u_\theta(x_j^i,0)-u_0(x_j^i)\right]^2.
+```
+
+**Interior points.** [Automatic differentiation](burgers_pinn/core.py#L355-L386)
+evaluates the equation at each sampled coordinate. The standard network
+uses $\nu=0$. The second network adds a fixed diffusion term with $\nu=10^{-3}$.
+
+```math
+r_\nu(x,t)=
+\frac{\partial u_\theta}{\partial t}
++u_\theta\frac{\partial u_\theta}{\partial x}
+-\nu\frac{\partial^2 u_\theta}{\partial x^2},
+\qquad
+\mathcal L_{\mathrm{PDE}}=
+\frac{1}{N_f}\sum_{j=1}^{N_f} r_\nu(x_j^f,t_j^f)^2.
+```
+
+**One optimizer step.** Each mean has unit weight, even though the batch
+contains four times as many interior points as boundary points.
 
 ```math
 \mathcal{L}=\mathcal{L}_{\mathrm{BC}}+\mathcal{L}_{\mathrm{IC}}+\mathcal{L}_{\mathrm{PDE}}
 ```
 
-The three loss weights are 1. Viscosity is a prescribed global coefficient,
-constant in space and time. [Methods](docs/methods.md) gives the equations and
-diagnostic definitions.
+Both methods are evaluated against the same inviscid shock. For the
+viscosity run, the discrepancy includes smoothing from the added diffusion
+as well as network approximation error. [Methods](docs/methods.md) explains
+how the evaluation measures shock position and thickness.
 
 ## Training strategy
 
