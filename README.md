@@ -120,9 +120,9 @@ references with the [network predictions](#prediction-examples).
 
 [![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](assets/pdf/inviscid-shock-reference.pdf)
 
-[Static reference at $t=0.5$](assets/figures/inviscid-shock-reference.png) ·
-[PDF](assets/pdf/inviscid-shock-reference.pdf). The shock position is $x=0.25$;
-the static trajectory uses gray dashes.
+[Static reference](assets/figures/inviscid-shock-reference.png) ·
+[PDF](assets/pdf/inviscid-shock-reference.pdf). At $t=0.5$ the shock is at
+$x=0.25$ on the dashed gray trajectory.
 
 ### Training-point generation
 
