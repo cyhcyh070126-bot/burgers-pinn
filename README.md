@@ -51,8 +51,8 @@ We compare two PINNs with identical initial and boundary conditions to test whet
 
 | Standard PINN workflow | Artificial-viscosity PINN workflow |
 | :---: | :---: |
-| [![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)][vanilla-player] | [![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif)][viscosity-player] |
-| [Play][vanilla-player] · [GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_standard_pinn_prediction.gif) | [Play][viscosity-player] · [GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_artificial_viscosity_pinn_prediction.gif) |
+| ![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif) | ![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif) |
+| [View raw](https://raw.githubusercontent.com/cyhcyh070126-bot/burgers-pinn/main/assets/animations/vanilla-pinn-workflow.avif) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_standard_pinn_prediction.gif) | [View raw](https://raw.githubusercontent.com/cyhcyh070126-bot/burgers-pinn/main/assets/animations/artificial-viscosity-pinn-workflow.avif) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_artificial_viscosity_pinn_prediction.gif) |
 
 Both models use the same network and training points. The viscosity term requires an extra spatial derivative at each of the 512 interior points per update.
 
@@ -84,7 +84,7 @@ The [archived runs](docs/results.md#recorded-diagnostics) used seed 1234 and a 1
 <details>
 <summary><strong>Standard PINN profiles at five times</strong></summary>
 
-[![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)](assets/pdf/standard-solution-comparison.pdf)
+![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)
 
 [Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times *t* = 0, 0.25, 0.5, 0.75, 1.
 
@@ -262,14 +262,14 @@ u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
 
 | Solution profile | Shock trajectory |
 | :---: | :---: |
-| [![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif)][profile-player] | [![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif)][trajectory-player] |
+| ![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif) | ![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif) |
 
-At *t* = 0.5, the jump in the [profile][profile-player] and the marker on the [trajectory][trajectory-player] both lie at $x_s=0.25$.
+At *t* = 0.5, the jump in the [profile](assets/gifs/shock-motion.gif) and the marker on the [trajectory](assets/gifs/shock-trajectory.gif) both lie at $x_s=0.25$.
 
 <details>
 <summary><strong>Shock profile and position at t = 0.5</strong></summary>
 
-[![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](assets/pdf/inviscid-shock-reference.pdf)
+![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)
 
 [Static reference](assets/figures/inviscid-shock-reference.png) · [Vector PDF](assets/pdf/inviscid-shock-reference.pdf)
 
@@ -368,7 +368,7 @@ The boundary values are $g(-1,t)=1$ and $g(1,t)=0$. The sample counts are $N_b=1
 
 | [Collocation points · PDF](assets/pdf/standard-training-points.pdf) | [Standard PINN training history · PDF](assets/pdf/standard-training-history.pdf) |
 | :---: | :---: |
-| [![Standard PINN training-point layout](assets/figures/standard-training-points.png)](assets/pdf/standard-training-points.pdf) | [![Archived standard PINN training history](assets/figures/standard-training-history.png)](assets/pdf/standard-training-history.pdf) |
+| ![Standard PINN training-point layout](assets/figures/standard-training-points.png) | ![Archived standard PINN training history](assets/figures/standard-training-history.png) |
 
 | Setting | Shared default |
 | :--- | :--- |
@@ -443,8 +443,3 @@ python -m unittest discover -s tests -v
 </details>
 
 [Attribution and licensing](NOTICE.md)
-
-[vanilla-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_standard_pinn_prediction.gif&from=cv
-[viscosity-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_artificial_viscosity_pinn_prediction.gif&from=cv
-[profile-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_motion.gif&from=cv
-[trajectory-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_trajectory.gif&from=cv
