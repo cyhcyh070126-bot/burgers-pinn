@@ -51,8 +51,8 @@ We compare two PINNs with identical initial and boundary conditions to test whet
 
 | Standard PINN workflow | Artificial-viscosity PINN workflow |
 | :---: | :---: |
-| ![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif) | ![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif) |
-| [View raw](https://raw.githubusercontent.com/cyhcyh070126-bot/burgers-pinn/main/assets/animations/vanilla-pinn-workflow.avif) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_standard_pinn_prediction.gif) | [View raw](https://raw.githubusercontent.com/cyhcyh070126-bot/burgers-pinn/main/assets/animations/artificial-viscosity-pinn-workflow.avif) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_artificial_viscosity_pinn_prediction.gif) |
+| [![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)](docs/previews/standard-workflow.md) | [![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif)](docs/previews/viscosity-workflow.md) |
+| [Preview](docs/previews/standard-workflow.md) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_standard_pinn_prediction.gif) | [Preview](docs/previews/viscosity-workflow.md) · [GIF · 1600 × 900 · 26 MB](https://raw.githubusercontent.com/cyhcyh070126-bot/cyhcyh070126-bot.github.io/master/images/research/burgers_artificial_viscosity_pinn_prediction.gif) |
 
 Both models use the same network and training points. The viscosity term requires an extra spatial derivative at each of the 512 interior points per update.
 
@@ -65,7 +65,7 @@ Both runs use 32,000 optimizer updates. The blue curve shows the exact inviscid 
 
 | Standard PINN | Artificial-viscosity PINN |
 | :---: | :---: |
-| ![Standard PINN prediction](assets/gifs/standard-pinn.gif) | ![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif) |
+| [![Standard PINN prediction](assets/gifs/standard-pinn.gif)](docs/previews/standard-prediction.md) | [![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif)](docs/previews/viscosity-prediction.md) |
 
 Artificial viscosity reduced the relative *L*² error from **0.1582 to 0.0248** and the mean shock thickness from **0.4101 to 0.0089**. The maximum absolute error increased from **0.5216 to 0.5548**.
 
@@ -262,9 +262,9 @@ u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
 
 | Solution profile | Shock trajectory |
 | :---: | :---: |
-| ![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif) | ![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif) |
+| [![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif)](docs/previews/shock-profile.md) | [![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif)](docs/previews/shock-trajectory.md) |
 
-At *t* = 0.5, the jump in the [profile](assets/gifs/shock-motion.gif) and the marker on the [trajectory](assets/gifs/shock-trajectory.gif) both lie at $x_s=0.25$.
+At *t* = 0.5, the jump in the [profile](docs/previews/shock-profile.md) and the marker on the [trajectory](docs/previews/shock-trajectory.md) both lie at $x_s=0.25$.
 
 <details>
 <summary><strong>Shock profile and position at t = 0.5</strong></summary>
