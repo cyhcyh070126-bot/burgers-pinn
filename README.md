@@ -43,8 +43,7 @@ Both [archived runs](docs/results.md#recorded-diagnostics) use seed 1234 and the
 
 [![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)](assets/pdf/standard-solution-comparison.pdf)
 
-<details>
-<summary><strong>Read the profiles and error measures</strong></summary>
+### Error and shock thickness
 
 [Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times *t* = 0, 0.25, 0.5, 0.75, 1.
 
@@ -63,8 +62,6 @@ A narrow transition can reduce $E_2$ while a single point near the jump still ha
 ```
 
 Here $x_a$ is the first downward crossing of level $a$. Position and thickness use positive times.
-
-</details>
 
 ## PINN workflows
 
@@ -112,8 +109,7 @@ u(-1,t)=1,\quad u(1,t)=0.
 
 Pause the [profile][profile-player] and [trajectory][trajectory-player] at *t* = 0.5. The dashed marker and the red point both give **$x_s=0.25$**.
 
-<details>
-<summary><strong>Derive the shock speed and inspect the same instant</strong></summary>
+### Shock speed
 
 For $u_L=1$ and $u_R=0$, conservation across the jump gives the Rankine–Hugoniot speed.
 
@@ -130,8 +126,6 @@ u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
 [![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](assets/pdf/inviscid-shock-reference.pdf)
 
 [Static reference](assets/figures/inviscid-shock-reference.png) · [Vector PDF](assets/pdf/inviscid-shock-reference.pdf)
-
-</details>
 
 ### Training-point generation
 
@@ -187,8 +181,7 @@ r_\nu=
 
 <a id="from-three-point-sets-to-one-loss"></a>
 
-<details>
-<summary><strong>Expand the boundary, initial and interior losses</strong></summary>
+### Boundary, initial and interior losses
 
 The batch contains $N_b=128$ boundary points, $N_i=128$ initial points and $N_f=512$ interior points. The boundary values are $g(-1,t)=1$ and $g(1,t)=0$.
 
@@ -210,8 +203,6 @@ The batch contains $N_b=128$ boundary points, $N_i=128$ initial points and $N_f=
 ```
 
 All three means have unit weight. The analytical shock location never enters the loss.
-
-</details>
 
 ## Training strategy
 
