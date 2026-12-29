@@ -13,19 +13,42 @@
 
 **Yanghao Chen · Tongji University**
 
-[Results](#research-results) · [Workflows](#pinn-workflows) · [Shock solution](#problem-and-training-data) · [Network & loss](#network-and-loss) · [Run it](#install) · [Guides](#documentation)
+[Question](#research-question) · [Results](#research-results) · [Workflows](#pinn-workflows) · [Shock solution](#problem-and-training-data) · [Network & loss](#network-and-loss) · [Run it](#install) · [Guides](#documentation)
 
 </div>
 
-**Can a smooth neural network track a moving shock?** Both networks start from the same prescribed step and train for 32,000 updates. Adding artificial viscosity reduced the relative *L*² error from **0.1582 to 0.0248**, but increased the largest pointwise error.
+## Research question
+
+**Can artificial viscosity help a physics-informed neural network (PINN) track a moving shock without smearing the jump?**
+
+We study a one-dimensional flow in which $u$ initially drops from 1 to 0 at the origin. The exact shock moves along $x_s(t)=t/2$. A network with smooth tanh activations can only approximate this discontinuity with a continuous transition.
+
+The **standard PINN** uses the inviscid Burgers equation in its pointwise form, valid away from the shock.
+
+```math
+\frac{\partial u}{\partial t}
++u\frac{\partial u}{\partial x}=0.
+```
+
+The **artificial-viscosity PINN** adds a small diffusion term that replaces the discontinuity with a narrow, smooth layer.
+
+```math
+\frac{\partial u}{\partial t}
++u\frac{\partial u}{\partial x}
+=\nu\frac{\partial^2 u}{\partial x^2},
+\qquad \nu=10^{-3}.
+```
+
+We train both networks for 32,000 updates with the same architecture, initial step and boundary conditions. We evaluate both against the exact inviscid solution, measuring shock position, transition width and field error.
 
 <a id="prediction-examples"></a>
 
 ## Research results
 
-| Standard PINN · $\nu=0$ | Artificial-viscosity PINN · $\nu=10^{-3}$ |
+In the two archived runs, artificial viscosity reduced the relative *L*² error from **0.1582 to 0.0248**. The maximum absolute error increased from **0.5216 to 0.5548**.
+
+| Standard PINN | Artificial-viscosity PINN |
 | :---: | :---: |
-| $\displaystyle\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}=0$ | $\displaystyle\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}-\nu\frac{\partial^2 u}{\partial x^2}=0$ |
 | ![Standard PINN prediction](assets/gifs/standard-pinn.gif) | ![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif) |
 
 **Blue** shows the exact inviscid step. **Red** shows each trained network as physical time advances. Watch the width of the transition near $x=t/2$.
