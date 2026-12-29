@@ -84,7 +84,7 @@ The [archived runs](docs/results.md#recorded-diagnostics) used seed 1234 and a 1
 <details>
 <summary><strong>Standard PINN profiles at five times</strong></summary>
 
-![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)
+[![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)](docs/previews/standard-profiles.md)
 
 [Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times *t* = 0, 0.25, 0.5, 0.75, 1.
 
@@ -269,7 +269,7 @@ At *t* = 0.5, the jump in the [profile](docs/previews/shock-profile.md) and the 
 <details>
 <summary><strong>Shock profile and position at t = 0.5</strong></summary>
 
-![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)
+[![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](docs/previews/shock-reference.md)
 
 [Static reference](assets/figures/inviscid-shock-reference.png) · [Vector PDF](assets/pdf/inviscid-shock-reference.pdf)
 
@@ -279,7 +279,7 @@ At *t* = 0.5, the jump in the [profile](docs/previews/shock-profile.md) and the 
 
 ### Network architecture
 
-![Burgers problem, characteristic lines, coordinate network, automatic differentiation, and three PINN loss terms](assets/figures/pinn-problem-framework.svg)
+[![Burgers problem, characteristic lines, coordinate network, automatic differentiation, and three PINN loss terms](assets/figures/pinn-problem-framework.svg)](docs/previews/pinn-architecture.md)
 
 [Vector SVG](assets/figures/pinn-problem-framework.svg) · [PDF](assets/pdf/pinn-problem-framework.pdf) · [PNG](assets/figures/pinn-problem-framework.png)
 
@@ -368,7 +368,7 @@ The boundary values are $g(-1,t)=1$ and $g(1,t)=0$. The sample counts are $N_b=1
 
 | [Collocation points · PDF](assets/pdf/standard-training-points.pdf) | [Standard PINN training history · PDF](assets/pdf/standard-training-history.pdf) |
 | :---: | :---: |
-| ![Standard PINN training-point layout](assets/figures/standard-training-points.png) | ![Archived standard PINN training history](assets/figures/standard-training-history.png) |
+| [![Standard PINN training-point layout](assets/figures/standard-training-points.png)](docs/previews/training-points.md) | [![Archived standard PINN training history](assets/figures/standard-training-history.png)](docs/previews/training-history.md) |
 
 | Setting | Shared default |
 | :--- | :--- |
