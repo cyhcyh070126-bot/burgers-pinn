@@ -23,8 +23,9 @@
 
 ## Research results
 
-| Standard PINN | Artificial viscosity · $\nu=0.001$ |
+| Standard PINN · $\nu=0$ | Artificial-viscosity PINN · $\nu=10^{-3}$ |
 | :---: | :---: |
+| $\displaystyle\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}=0$ | $\displaystyle\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}-\nu\frac{\partial^2 u}{\partial x^2}=0$ |
 | ![Standard PINN prediction](assets/gifs/standard-pinn.gif) | ![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif) |
 
 **Blue** shows the exact inviscid step. **Red** shows each trained network as physical time advances. Watch the width of the transition near $x=t/2$.
