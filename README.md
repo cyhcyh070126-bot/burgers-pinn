@@ -1,4 +1,8 @@
-# Burgers PINNs: Standard and Artificial Viscosity
+<a id="burgers-pinns-standard-and-artificial-viscosity"></a>
+
+<h1 align="center">Burgers PINNs with and without Artificial Viscosity</h1>
+
+<div align="center">
 
 [![Project Page](https://img.shields.io/badge/Project-Page-9cf.svg)](https://cyhcyh070126-bot.github.io/cv/#burgers-pinn)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg?logo=python&logoColor=white)](#install)
@@ -9,79 +13,86 @@
 
 **Yanghao Chen · Tongji University**
 
-**How accurately can a smooth neural network track a moving discontinuity?**
-The one-dimensional Burgers equation gives us an exact test. A shock travels
-from $x=0$ to $x=0.5$ in one unit of time. We train two physics-informed neural
-networks (PINNs) with the same architecture, sampling scheme, and training
-budget. The second network adds constant artificial viscosity to the PDE residual.
+[Results](#research-results) · [Workflows](#pinn-workflows) · [Shock solution](#problem-and-training-data) · [Network & loss](#network-and-loss) · [Run it](#install) · [Guides](#documentation)
 
-In the [archived runs](#research-results), the model with artificial viscosity
-tracked the shock more closely and reduced the relative $L^2$ error from
-**0.1582 to 0.0248**. Its maximum pointwise error rose from **0.5216 to 0.5548**.
-The [predicted profiles](#prediction-examples) show the difference in transition width.
+</div>
 
-[Workflows](#pinn-workflows) · [Experiment](#what-one-experiment-contains) · [Problem and data](#problem-and-training-data) · [Network and loss](#network-and-loss) · [Training](#training-strategy) · [Results](#research-results) · [Run the workflow](#install) · [Documentation](#documentation)
+**Can a smooth neural network track a moving shock?** Both networks start from the same prescribed step and train for 32,000 updates. Adding artificial viscosity reduced the relative $L^2$ error from **0.1582 to 0.0248**, but increased the largest pointwise error.
+
+<a id="prediction-examples"></a>
+
+## Research results
+
+| Standard PINN | Artificial viscosity · $\nu=0.001$ |
+| :---: | :---: |
+| ![Standard PINN prediction](assets/gifs/standard-pinn.gif) | ![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif) |
+
+**Blue** shows the exact inviscid step. **Red** shows each trained network as physical time advances. Watch the width of the transition near $x=t/2$.
+
+| Diagnostic | Standard | Viscosity |
+| :--- | ---: | ---: |
+| Relative $L^2$ error | 0.158199 | 0.0248065 |
+| Mean absolute error | 0.0594167 | 0.00194412 |
+| Maximum absolute error | 0.521592 | 0.554839 |
+| Mean absolute shock-position error | 0.00112313 | 0.000225788 |
+| Maximum shock-position error | 0.00194988 | 0.000481546 |
+| Mean shock thickness | 0.410108 | 0.00892251 |
+| Maximum shock thickness | 0.718692 | 0.00899506 |
+
+Both [archived runs](docs/results.md#recorded-diagnostics) use seed 1234 and the same 1,001 × 101 evaluation grid. Viscosity changes the equation, so the comparison with the inviscid solution includes the effects of regularization. The original checkpoints are unavailable. The [training commands](#train-and-evaluate) produce new checkpoints.
+
+[![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)](assets/pdf/standard-solution-comparison.pdf)
+
+<details>
+<summary><strong>Read the profiles and error measures</strong></summary>
+
+[Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times $t=0,0.25,0.5,0.75,1$.
+
+For the grid error $e=\widehat u-u_{\mathrm{ref}}$, the two measures emphasize different features.
+
+```math
+E_2=\frac{\lVert e\rVert_2}{\lVert u_{\mathrm{ref}}\rVert_2},
+\qquad E_{\infty}=\max_{i,j}|e(x_i,t_j)|.
+```
+
+A narrow transition can reduce $E_2$ while a single point near the jump still has a large error. The [current evaluator](burgers_pinn/core.py) counts valid downward crossings. The [archived reports](docs/results.md) used a nearest-value fallback when a crossing was missing.
+
+```math
+\widehat x_s(t)=x_{0.5}(t),
+\qquad w(t)=x_{0.1}(t)-x_{0.9}(t).
+```
+
+Here $x_a$ is the first downward crossing of level $a$. Position and thickness use positive times.
+
+</details>
 
 ## PINN workflows
 
-Select either animation to pause, change speed, or drag the timeline.
-To run both methods locally, [install the dependencies](#install) and
-[check training and evaluation on the CPU](#quick-execution-check).
+<a id="vanilla-pinn"></a>
+<a id="artificial-viscosity-pinn"></a>
 
-### Vanilla PINN
+| Standard PINN · first derivatives | Artificial viscosity · second derivative |
+| :---: | :---: |
+| [![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)][vanilla-player] | [![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif)][viscosity-player] |
+| [Play][vanilla-player] · [GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_standard_pinn_prediction.gif) | [Play][viscosity-player] · [GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_artificial_viscosity_pinn_prediction.gif) |
 
-Watch the boundary points, initial points and interior points light up in turn.
-The first two groups compare the network prediction with the prescribed values.
-At the **512 interior points**, automatic differentiation gives $u_t$ and $u_x$
-for the PDE residual $r=u_t+u u_x$.
+Select an animation to pause or scrub through one update. The two networks differ only in the residual evaluated at the 512 interior points.
 
-[![Vanilla PINN from collocation points and the inviscid residual to the predicted shock profile](assets/animations/vanilla-pinn-workflow.avif)][vanilla-player]
-
-[Interactive player][vanilla-player] · [Original GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_standard_pinn_prediction.gif)
-
-### Artificial Viscosity PINN
-
-Here automatic differentiation also computes $u_{xx}$. The residual becomes
-$r=u_t+u u_x-\nu u_{xx}$ with $\nu=10^{-3}$. Watch the predicted profile
-near the shock at $x=t/2$. Both animations use the same inviscid solution
-as the reference.
-
-[![Artificial-viscosity PINN with the second spatial derivative and its prediction against the inviscid shock](assets/animations/artificial-viscosity-pinn-workflow.avif)][viscosity-player]
-
-[Interactive player][viscosity-player] · [Original GIF · 1600 × 900 · 26 MB](https://cyhcyh070126-bot.github.io/images/research/burgers_artificial_viscosity_pinn_prediction.gif)
-
-[vanilla-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_standard_pinn_prediction.gif&from=cv
-[viscosity-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_artificial_viscosity_pinn_prediction.gif&from=cv
-
-## What one experiment contains
-
-Each run generates fixed training-point pools, fits a coordinate network
-$(x,t)\mapsto u_\theta(x,t)$, and saves the final weights and predictions.
-
-| Component | Contents |
-| :--- | :--- |
-| Physical problem | Initial jump from 1 to 0 on $x\in[-1,1]$, with $t\in[0,1]$ |
-| Training data | Fixed pools of initial, boundary, and interior coordinates |
-| Learned field | Coordinate network $(x,t)\mapsto u_\theta(x,t)$ |
-| Numerical outputs | Checkpoint, loss-history CSV, metrics JSON, and field arrays |
-| Visual outputs | Training-history, sampling, and profile PDFs; prediction GIF |
-
-The [experiment guide](docs/experiment-guide.md) gives a worked training batch
-and an example of extracting a profile from the saved field arrays.
+| Method | Residual used in training |
+| --- | --- |
+| Standard PINN | $r=u_t+u u_x$ |
+| Artificial-viscosity PINN | $r=u_t+u u_x-\nu u_{xx}$, default $\nu=10^{-3}$ |
 
 ## Problem and training data
 
-### A shock moving to the right
+<a id="a-shock-moving-to-the-right"></a>
 
-Both networks start from the same step on the dimensionless interval $[-1,1]$.
-The reference problem is the inviscid Burgers conservation law,
+On $x\in[-1,1]$, the inviscid Burgers equation transports a step from $x=0$ to $x=0.5$.
 
 ```math
 \frac{\partial u}{\partial t}+\frac{\partial f(u)}{\partial x}=0,
 \qquad f(u)=\frac{u^2}{2},\qquad 0<t\leq 1.
 ```
-
-The initial and boundary values fix the states on either side of the jump.
 
 ```math
 u(x,0)=u_0(x)=
@@ -93,41 +104,38 @@ u(x,0)=u_0(x)=
 u(-1,t)=1,\quad u(1,t)=0.
 ```
 
-Conservation across the jump gives the Rankine–Hugoniot speed. With left
-state $u_L=1$ and right state $u_R=0$, the shock travels half a unit by $t=1$.
-
-```math
-\frac{\mathrm{d}x_s}{\mathrm{d}t}=
-\frac{f(u_L)-f(u_R)}{u_L-u_R}=\frac12,
-\qquad x_s(t)=\frac{t}{2},\qquad
-u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
-```
-
-### Analytical reference animations
+<a id="analytical-reference-animations"></a>
 
 | Analytical solution profile $u(x,t)$ | Analytical shock trajectory in $(x,t)$ |
 | :---: | :---: |
 | [![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif)][profile-player] | [![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif)][trajectory-player] |
-| Horizontal axis: position $x$; vertical axis: state $u$. The blue step is the exact inviscid solution; the red dashed vertical line marks the shock position at the time shown above the plot. | Horizontal axis: position $x$; vertical axis: physical time $t$. The teal dashed line is the full shock path; the red segment shows the path already traversed, the red dot marks the current position, and the orange horizontal line marks the current time. |
 
-[profile-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_motion.gif&from=cv
-[trajectory-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_trajectory.gif&from=cv
+Pause the [profile][profile-player] and [trajectory][trajectory-player] at $t=0.5$. The dashed marker and the red point both give **$x_s=0.25$**.
 
-Pause the [profile][profile-player] and [trajectory][trajectory-player] when
-the plots show $t=0.5$. The jump on the left and the red point on the right both
-lie at $x=0.25$. Each animation contains 301 frames. Compare these analytical
-references with the [network predictions](#prediction-examples).
+<details>
+<summary><strong>Derive the shock speed and inspect the same instant</strong></summary>
+
+For $u_L=1$ and $u_R=0$, conservation across the jump gives the Rankine–Hugoniot speed.
+
+```math
+\frac{\mathrm{d}x_s}{\mathrm{d}t}
+=\frac{f(u_L)-f(u_R)}{u_L-u_R}=\frac12,
+\qquad x_s(t)=\frac{t}{2}.
+```
+
+```math
+u_{\mathrm{ref}}(x,t)=u_0\left(x-\frac{t}{2}\right).
+```
 
 [![The step at x = 0.25 and its position on the shock trajectory at t = 0.5](assets/figures/inviscid-shock-reference.png)](assets/pdf/inviscid-shock-reference.pdf)
 
-[Static reference](assets/figures/inviscid-shock-reference.png) ·
-[PDF](assets/pdf/inviscid-shock-reference.pdf). At $t=0.5$ the shock is at
-$x=0.25$ on the dashed gray trajectory.
+[Static reference](assets/figures/inviscid-shock-reference.png) · [Vector PDF](assets/pdf/inviscid-shock-reference.pdf)
+
+</details>
 
 ### Training-point generation
 
-Training points are sampled uniformly within each prescribed set once, then
-shuffled each epoch. IC and BC pools are balanced across their two sides.
+The code draws each pool once and shuffles it every epoch. Only the initial and boundary points carry prescribed values. The exact solution is reserved for evaluation.
 
 | Point set | Pool size | Per update | Training target |
 | :--- | ---: | ---: | :--- |
@@ -136,31 +144,25 @@ shuffled each epoch. IC and BC pools are balanced across their two sides.
 | Interior (PDE) | 16,384 | 512 | Zero PDE residual |
 | **Total** | **24,576** | **768** | |
 
-Interior coordinates enter through the PDE residual, evaluated by automatic
-differentiation. The analytical field is used only for diagnostics and plots.
-The [batch definition](docs/methods.md#what-goes-into-a-training-batch) specifies
-the coordinates and prescribed IC/BC targets.
+<details>
+<summary><strong>How the pools give 32 updates per epoch</strong></summary>
 
-![Standard PINN training-point layout](assets/figures/standard-training-points.png)
+[Sampling layout · PDF](assets/pdf/standard-training-points.pdf) · [Batch definition](docs/methods.md#what-goes-into-a-training-batch)
 
-[Original sampling-layout PDF](assets/pdf/standard-training-points.pdf).
-Orange squares mark initial points at $t=0$, teal triangles mark boundary
-points at $x=\pm1$, and blue dots mark interior collocation points. The figure
-shows a readable subset of the fixed pools. The dashed red line marks the
-analytical shock path $x=t/2$ as a visual reference.
+Orange squares lie on the initial line, teal triangles on the boundaries and blue dots in the interior. The dashed line marks the exact shock. Each epoch visits all three pools once.
+
+```math
+\frac{4096}{128}=\frac{16384}{512}=32,
+\qquad 1000\times32=32{,}000.
+```
+
+</details>
 
 ## Network and loss
 
 ![Burgers problem, characteristic lines, coordinate network, automatic differentiation, and three PINN loss terms](assets/figures/pinn-problem-framework.svg)
 
-[Vector SVG](assets/figures/pinn-problem-framework.svg) ·
-[PDF](assets/pdf/pinn-problem-framework.pdf) ·
-[PNG](assets/figures/pinn-problem-framework.png)
-
-The diagram connects the prescribed problem to the coordinate network,
-automatic differentiation, and three loss terms. Its network is schematic;
-the implemented dimensions are listed below. The viscosity variant adds
-$-\nu u_{xx}$ to the displayed inviscid residual.
+[Vector SVG](assets/figures/pinn-problem-framework.svg) · [PDF](assets/pdf/pinn-problem-framework.pdf) · [PNG](assets/figures/pinn-problem-framework.png)
 
 | Network component | Configuration |
 | :--- | :--- |
@@ -170,19 +172,25 @@ $-\nu u_{xx}$ to the displayed inviscid residual.
 | Initialization | Xavier-normal weights, zero biases |
 | Trainable parameters | 29,377 |
 
-| Method | Residual used in training |
-| --- | --- |
-| Standard PINN | $r=u_t+u u_x$ |
-| Artificial-viscosity PINN | $r=u_t+u u_x-\nu u_{xx}$, default $\nu=10^{-3}$ |
+[Automatic differentiation](burgers_pinn/core.py) gives the spatial and temporal derivatives. Each [loss term](docs/methods.md) is averaged over its own points before the three means are added.
 
-### From three point sets to one loss
+```math
+r_\nu=
+\frac{\partial u_\theta}{\partial t}
++u_\theta\frac{\partial u_\theta}{\partial x}
+-\nu\frac{\partial^2 u_\theta}{\partial x^2}.
+```
 
-The [training loop](burgers_pinn/core.py#L407-L413) averages each set separately.
-Here $N_b$, $N_i$ and $N_f$ count the boundary, initial and interior points
-in one update. The superscript on a coordinate identifies its set.
+```math
+\mathcal{L}=\mathcal{L}_{\mathrm{BC}}+\mathcal{L}_{\mathrm{IC}}+\mathcal{L}_{\mathrm{PDE}}
+```
 
-**Boundary points.** Each sample lies on one of the two vertical edges.
-The prescribed value is $g(-1,t)=1$ on the left and $g(1,t)=0$ on the right.
+<a id="from-three-point-sets-to-one-loss"></a>
+
+<details>
+<summary><strong>Expand the boundary, initial and interior losses</strong></summary>
+
+The batch contains $N_b=128$ boundary points, $N_i=128$ initial points and $N_f=512$ interior points. The boundary values are $g(-1,t)=1$ and $g(1,t)=0$.
 
 ```math
 \mathcal L_{\mathrm{BC}}=
@@ -190,40 +198,20 @@ The prescribed value is $g(-1,t)=1$ on the left and $g(1,t)=0$ on the right.
 \left[u_\theta(x_j^b,t_j^b)-g(x_j^b,t_j^b)\right]^2.
 ```
 
-**Initial points.** Along the bottom edge, each prediction is compared
-with the initial step at the same position.
-
 ```math
 \mathcal L_{\mathrm{IC}}=
 \frac{1}{N_i}\sum_{j=1}^{N_i}
 \left[u_\theta(x_j^i,0)-u_0(x_j^i)\right]^2.
 ```
 
-**Interior points.** [Automatic differentiation](burgers_pinn/core.py#L355-L386)
-evaluates the equation at each sampled coordinate. The standard network
-uses $\nu=0$. The second network adds a fixed diffusion term with $\nu=10^{-3}$.
-
 ```math
-r_\nu(x,t)=
-\frac{\partial u_\theta}{\partial t}
-+u_\theta\frac{\partial u_\theta}{\partial x}
--\nu\frac{\partial^2 u_\theta}{\partial x^2},
-\qquad
 \mathcal L_{\mathrm{PDE}}=
-\frac{1}{N_f}\sum_{j=1}^{N_f} r_\nu(x_j^f,t_j^f)^2.
+\frac{1}{N_f}\sum_{j=1}^{N_f}r_\nu(x_j^f,t_j^f)^2.
 ```
 
-**One optimizer step.** Each mean has unit weight, even though the batch
-contains four times as many interior points as boundary points.
+All three means have unit weight. The analytical shock location never enters the loss.
 
-```math
-\mathcal{L}=\mathcal{L}_{\mathrm{BC}}+\mathcal{L}_{\mathrm{IC}}+\mathcal{L}_{\mathrm{PDE}}
-```
-
-Both methods are evaluated against the same inviscid shock. For the
-viscosity run, the discrepancy includes smoothing from the added diffusion
-as well as network approximation error. [Methods](docs/methods.md) explains
-how the evaluation measures shock position and thickness.
+</details>
 
 ## Training strategy
 
@@ -238,67 +226,29 @@ how the evaluation measures shock position and thickness.
 | Final evaluation | 1,001 × 101 grid |
 | Saved model | Weights at the final update |
 
-![Archived standard PINN training history](assets/figures/standard-training-history.png)
-
-[Original training-history PDF](assets/pdf/standard-training-history.pdf).
-Panels show **(a)** total training loss, **(b)** its initial, boundary, and
-PDE-residual components, **(c)** relative $L^2$ against the analytical reference,
-and **(d)** learning rate. All vertical axes use a logarithmic scale. Panel (a)
-is the sum of the three training terms in (b); panel (c) is an evaluation
-diagnostic.
-
-## Research results
-
-The archived runs were evaluated on a **1,001 × 101 space–time grid** against
-the inviscid entropy solution. The table reproduces their recorded diagnostics.
-
-| Diagnostic | Standard PINN | Artificial viscosity, $\nu=10^{-3}$ |
-| :--- | ---: | ---: |
-| Relative $L^2$ error | 0.158199 | 0.0248065 |
-| Mean absolute error | 0.0594167 | 0.00194412 |
-| Maximum absolute error | 0.521592 | 0.554839 |
-| Mean absolute shock-position error | 0.00112313 | 0.000225788 |
-| Mean shock thickness | 0.410108 | 0.00892251 |
-
-For these runs, artificial viscosity reduces relative $L^2$ and mean absolute
-error and gives a narrower transition, but increases the maximum pointwise
-error. Shock thickness is the distance between the predicted 0.9 and 0.1
-crossings. These are results for one configuration and seed, rather than
-statistics over repeated trials. Because viscosity changes the PDE, comparison
-with the inviscid reference includes the effect of regularization.
-[Results and provenance](docs/results.md) gives the metric definitions and reports.
-
-![Archived standard PINN profiles](assets/figures/standard-solution-comparison.png)
-
-[Original profile-comparison PDF](assets/pdf/standard-solution-comparison.pdf).
-The five panels show the standard PINN at $t=0,0.25,0.5,0.75,1$.
-Blue: inviscid reference. Red: prediction from the same trained network.
-The profiles show propagation of the transition and its finite width.
-
-### Prediction examples
-
-| Standard PINN | Artificial-viscosity PINN, $\nu=0.001$ |
+| [Collocation points · PDF](assets/pdf/standard-training-points.pdf) | [Standard PINN training history · PDF](assets/pdf/standard-training-history.pdf) |
 | :---: | :---: |
-| ![Standard PINN prediction](assets/gifs/standard-pinn.gif) | ![Artificial-viscosity PINN prediction](assets/gifs/artificial-viscosity-pinn.gif) |
-| Standard PINN: blue is the analytical inviscid step; red is this trained network's predicted profile. | Artificial-viscosity PINN with $\nu=0.001$: blue is the same inviscid reference; red is this separately trained network's predicted profile. |
+| [![Standard PINN training-point layout](assets/figures/standard-training-points.png)](assets/pdf/standard-training-points.pdf) | [![Archived standard PINN training history](assets/figures/standard-training-history.png)](assets/pdf/standard-training-history.pdf) |
 
-Each animation evaluates a fixed trained model over physical time, from 0 to 1.
-The inviscid solution is the common reference in both panels.
-The archived checkpoints are not included. The commands below train new models
-with the recorded configuration; they do not reload the models behind these figures.
+<details>
+<summary><strong>Read the four training curves</strong></summary>
+
+[Training history · PDF](assets/pdf/standard-training-history.pdf) · **(a)** Total loss · **(b)** Three loss terms · **(c)** Relative $L^2$ · **(d)** Learning rate
+
+Panel (c) tracks the exact reference during training. The final update supplies the saved weights.
+
+</details>
 
 ## Install
 
-The tested environment uses **Python 3.12** and **PyTorch 2.10.0**. Start with
-the CPU installation below; training points are generated locally, so no
-dataset download is required. Run all commands from the repository root:
+Use Python 3.12. The training coordinates are generated locally. These commands use the CPU build of PyTorch 2.10.0.
 
 ```bash
 git clone https://github.com/cyhcyh070126-bot/burgers-pinn.git
 cd burgers-pinn
 ```
 
-<details open>
+<details>
 <summary><strong>Windows PowerShell</strong></summary>
 
 ```powershell
@@ -308,10 +258,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Activate with `.\.venv\Scripts\Activate.ps1` to use the shorter `python`
-commands below. If PowerShell blocks activation, replace `python` in those
-commands with `.\.venv\Scripts\python.exe`; no system policy changes are needed.
-For example:
+Activate the environment with `.\.venv\Scripts\Activate.ps1`. If activation is blocked, call its interpreter directly.
 
 ```powershell
 .\.venv\Scripts\python.exe -m burgers_pinn.train --method standard --output-dir outputs/first-run --device cpu --smoke-test
@@ -332,17 +279,11 @@ python -m pip check
 
 </details>
 
-For CUDA training or another platform, install the compatible PyTorch build
-using the [official PyTorch installation instructions](https://pytorch.org/get-started/locally/)
-before installing `requirements.txt`. The installation and execution checks
-used a fresh Windows CPU environment.
-
-PDF and GIF generation uses **Times New Roman** and STIX math text.
-Use `--skip-plots` for numerical training and evaluation without the plot fonts.
+For CUDA or another platform, choose the appropriate [PyTorch build](https://pytorch.org/get-started/locally/) before installing `requirements.txt`.
 
 ## Quick execution check
 
-After installation, run the commands below to check both methods and reload their saved checkpoints:
+Train both small models, then reload each checkpoint. Use a **new output directory** for each command.
 
 ```bash
 python -m burgers_pinn.train --method standard --output-dir outputs/smoke-standard --device cpu --smoke-test
@@ -351,13 +292,6 @@ python -m burgers_pinn.evaluate --checkpoint outputs/smoke-standard/checkpoint_f
 python -m burgers_pinn.evaluate --checkpoint outputs/smoke-viscosity/checkpoint_final.pt --output-dir outputs/smoke-viscosity-evaluation --device cpu
 ```
 
-Each training command writes `checkpoint_final.pt`, `training_history.csv`,
-`result.json`, and `evaluation_fields.npz`. Each evaluation command reloads that
-checkpoint and writes a new `result.json` and `evaluation_fields.npz`.
-Successful runs record `completed: true`; smoke runs and evaluations of smoke
-checkpoints also record `smoke_test: true`. Smoke checks use numerical outputs;
-the research configuration also supports PDF and GIF generation as described below.
-
 | Configuration | Execution check | Research run |
 | :--- | :--- | :--- |
 | Hidden layers × width | 2 × 8 | 8 × 64 |
@@ -365,14 +299,9 @@ the research configuration also supports PDF and GIF generation as described bel
 | Training-point pools | Reduced | 24,576 points |
 | Purpose | Verify train, save, and evaluate | Train the full model |
 
-Every train or evaluation command requires a **new output directory** to keep
-each experiment's configuration and results together. Choose a new name when
-running again.
+Look for `completed: true` and `smoke_test: true` in `result.json`. The short runs skip plots.
 
 ## Train and evaluate
-
-These commands use the full model and 1,000-epoch training budget.
-`--skip-plots` produces numerical outputs without requiring Times New Roman:
 
 ```bash
 python -m burgers_pinn.train --method standard --output-dir outputs/standard --device auto --skip-plots
@@ -380,45 +309,52 @@ python -m burgers_pinn.train --method viscosity --viscosity 0.001 --output-dir o
 python -m burgers_pinn.evaluate --checkpoint outputs/viscosity/checkpoint_final.pt --output-dir outputs/viscosity-evaluation --device auto --skip-plots
 ```
 
-`--device auto` selects CUDA when available and CPU otherwise. Use `--device cpu`
-to force CPU execution. Full training takes substantially more work than the
-smoke check; the terminal reports progress at the diagnostic epochs.
+These commands start fresh runs. `--device auto` uses CUDA when available. Omit `--skip-plots` to generate PDFs and a GIF with Times New Roman and STIX math. See [training defaults](configs/formal_defaults.json) or run `python -m burgers_pinn.train --help` for `--seed` and `--epochs`.
 
-The default budget is 1,000 epochs. Use `--epochs` and `--seed` to configure a
-new experiment. Seeds must be integers from 0 to 4,294,967,295.
-`configs/formal_defaults.json` documents the default settings; configure runs
-through the CLI options, which are listed by `python -m burgers_pinn.train --help`.
+<a id="what-one-experiment-contains"></a>
+
+<details>
+<summary><strong>Experiment inputs and saved files</strong></summary>
+
+| Component | Contents |
+| :--- | :--- |
+| Physical problem | Initial jump from 1 to 0 on $x\in[-1,1]$, with $t\in[0,1]$ |
+| Training data | Fixed pools of initial, boundary, and interior coordinates |
+| Learned field | Coordinate network $(x,t)\mapsto u_\theta(x,t)$ |
+| Numerical outputs | Checkpoint, loss-history CSV, metrics JSON, and field arrays |
+| Visual outputs | PDFs of training history, sampling and profiles, plus a prediction GIF |
 
 | Output | Contents |
 | --- | --- |
-| `checkpoint_final.pt` | Final model, configuration, viscosity, and sampled points; saved by training |
-| `training_history.csv` | Per-epoch losses, learning rate, timing, and relative $L^2$; saved by training |
+| `checkpoint_final.pt` | Final model, configuration, viscosity, and sampled points (training only) |
+| `training_history.csv` | Per-epoch losses, learning rate, timing, and relative $L^2$ (training only) |
 | `result.json` | Run status, configuration, device, and metrics |
 | `evaluation_fields.npz` | Coordinates, predicted field, inviscid reference, and absolute error |
 
-The NPZ file contains `x`, `t`, `prediction`, `truth`, and `absolute_error`.
-Field arrays are indexed by time, then space.
+[Illustrated output guide](docs/experiment-guide.md#5-what-appears-in-the-experiment-folder) · [Reading a saved evaluation](docs/results.md#reading-a-saved-evaluation)
 
-See the [illustrated output-file guide](docs/experiment-guide.md#5-what-appears-in-the-experiment-folder)
-for exact filenames and a runnable array-reading example, and
-[reading a saved evaluation](docs/results.md#reading-a-saved-evaluation)
-for array shapes and the connection between field values and profile plots.
+</details>
 
-To generate the original-style PDFs and GIF, install Times New Roman and omit
-`--skip-plots`. Training then also writes three PDFs (history, profiles, and
-point layout) and a prediction GIF. Standalone evaluation writes profiles,
-point layout when available, and a GIF. Training-history plots use the history
-recorded during training.
+<details>
+<summary><strong>Python example · compare the two profiles at t = 0.5</strong></summary>
 
-Training starts a new experiment; evaluation reloads its final checkpoint,
-including the saved configuration, viscosity, and sampled points.
+Run from the repository root after full training. Each field array is indexed by time, then space.
+
+```python
+import numpy as np
+
+for method in ("standard", "viscosity"):
+    with np.load(f"outputs/{method}/evaluation_fields.npz") as data:
+        i = np.argmin(np.abs(data["t"] - 0.5))
+        error = data["prediction"][i] - data["truth"][i]
+        print(method, data["t"][i], np.mean(np.abs(error)))
+```
+
+This reports the mean absolute error at one time. The table above averages over the entire grid.
+
+</details>
 
 ## Documentation
-
-The [source audit](docs/source-audit.md) records the four supplied Burgers scripts,
-their roles, hashes, and execution fixes. `source_archive/` preserves the original
-files; `research_scripts/` contains the reviewed historical versions. The
-commands above use the packaged scalar implementation in `burgers_pinn/`.
 
 | Guide | What it covers |
 | :--- | :--- |
@@ -427,8 +363,12 @@ commands above use the packaged scalar implementation in `burgers_pinn/`.
 | [Results](docs/results.md) | Archived metrics, figures, and evaluation examples |
 | [Reproducibility](docs/reproducibility.md) | Environment and execution checks |
 | [Research homepage](https://cyhcyh070126-bot.github.io/) | Project context and related research |
+| [Source audit](docs/source-audit.md) | Original scripts and their checksums |
 
-## Repository layout
+<a id="repository-layout"></a>
+
+<details>
+<summary><strong>Repository layout and tests</strong></summary>
 
 ```text
 burgers_pinn/   Model, sampling, residuals, training, evaluation, original plotting
@@ -440,7 +380,15 @@ assets/        Workflow animations, analytical references, archived predictions,
 docs/          Illustrated experiment guide, methods, results, and reproducibility
 ```
 
-Run the numerical and train/save/evaluate checks with
-`python -m unittest discover -s tests -v`. See
-[Reproducibility](docs/reproducibility.md) for the tested environment and
-verification details, and [NOTICE.md](NOTICE.md) for attribution and licensing.
+```bash
+python -m unittest discover -s tests -v
+```
+
+</details>
+
+[Attribution and licensing](NOTICE.md)
+
+[vanilla-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_standard_pinn_prediction.gif&from=cv
+[viscosity-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_artificial_viscosity_pinn_prediction.gif&from=cv
+[profile-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_motion.gif&from=cv
+[trajectory-player]: https://cyhcyh070126-bot.github.io/research-viewer/?project=burgers-pinn&file=%2Fimages%2Fresearch%2Fburgers_shock_trajectory.gif&from=cv
