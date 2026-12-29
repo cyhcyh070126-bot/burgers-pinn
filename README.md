@@ -17,7 +17,7 @@
 
 </div>
 
-**Can a smooth neural network track a moving shock?** Both networks start from the same prescribed step and train for 32,000 updates. Adding artificial viscosity reduced the relative $L^2$ error from **0.1582 to 0.0248**, but increased the largest pointwise error.
+**Can a smooth neural network track a moving shock?** Both networks start from the same prescribed step and train for 32,000 updates. Adding artificial viscosity reduced the relative *L*² error from **0.1582 to 0.0248**, but increased the largest pointwise error.
 
 <a id="prediction-examples"></a>
 
@@ -31,7 +31,7 @@
 
 | Diagnostic | Standard | Viscosity |
 | :--- | ---: | ---: |
-| Relative $L^2$ error | 0.158199 | 0.0248065 |
+| Relative *L*² error | 0.158199 | 0.0248065 |
 | Mean absolute error | 0.0594167 | 0.00194412 |
 | Maximum absolute error | 0.521592 | 0.554839 |
 | Mean absolute shock-position error | 0.00112313 | 0.000225788 |
@@ -46,7 +46,7 @@ Both [archived runs](docs/results.md#recorded-diagnostics) use seed 1234 and the
 <details>
 <summary><strong>Read the profiles and error measures</strong></summary>
 
-[Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times $t=0,0.25,0.5,0.75,1$.
+[Five spatial profiles · PDF](assets/pdf/standard-solution-comparison.pdf) · Times *t* = 0, 0.25, 0.5, 0.75, 1.
 
 For the grid error $e=\widehat u-u_{\mathrm{ref}}$, the two measures emphasize different features.
 
@@ -87,7 +87,7 @@ Select an animation to pause or scrub through one update. The two networks diffe
 
 <a id="a-shock-moving-to-the-right"></a>
 
-On $x\in[-1,1]$, the inviscid Burgers equation transports a step from $x=0$ to $x=0.5$.
+On $x\in[-1,1]$, the inviscid Burgers equation transports a step from *x* = 0 to *x* = 0.5.
 
 ```math
 \frac{\partial u}{\partial t}+\frac{\partial f(u)}{\partial x}=0,
@@ -110,7 +110,7 @@ u(-1,t)=1,\quad u(1,t)=0.
 | :---: | :---: |
 | [![Exact entropy-solution profile moving from x=0 to x=0.5](assets/gifs/shock-motion.gif)][profile-player] | [![Exact shock trajectory x_s(t)=0.5t in the space-time plane](assets/gifs/shock-trajectory.gif)][trajectory-player] |
 
-Pause the [profile][profile-player] and [trajectory][trajectory-player] at $t=0.5$. The dashed marker and the red point both give **$x_s=0.25$**.
+Pause the [profile][profile-player] and [trajectory][trajectory-player] at *t* = 0.5. The dashed marker and the red point both give **$x_s=0.25$**.
 
 <details>
 <summary><strong>Derive the shock speed and inspect the same instant</strong></summary>
@@ -139,8 +139,8 @@ The code draws each pool once and shuffles it every epoch. Only the initial and 
 
 | Point set | Pool size | Per update | Training target |
 | :--- | ---: | ---: | :--- |
-| Initial condition (IC) | 4,096 | 128 | Prescribed step at $t=0$ |
-| Boundary condition (BC) | 4,096 | 128 | Prescribed values at $x=-1$ and $x=1$ |
+| Initial condition (IC) | 4,096 | 128 | Prescribed step at *t* = 0 |
+| Boundary condition (BC) | 4,096 | 128 | Prescribed values at *x* = −1 and *x* = 1 |
 | Interior (PDE) | 16,384 | 512 | Zero PDE residual |
 | **Total** | **24,576** | **768** | |
 
@@ -233,7 +233,7 @@ All three means have unit weight. The analytical shock location never enters the
 <details>
 <summary><strong>Read the four training curves</strong></summary>
 
-[Training history · PDF](assets/pdf/standard-training-history.pdf) · **(a)** Total loss · **(b)** Three loss terms · **(c)** Relative $L^2$ · **(d)** Learning rate
+[Training history · PDF](assets/pdf/standard-training-history.pdf) · **(a)** Total loss · **(b)** Three loss terms · **(c)** Relative *L*² · **(d)** Learning rate
 
 Panel (c) tracks the exact reference during training. The final update supplies the saved weights.
 
@@ -327,7 +327,7 @@ These commands start fresh runs. `--device auto` uses CUDA when available. Omit 
 | Output | Contents |
 | --- | --- |
 | `checkpoint_final.pt` | Final model, configuration, viscosity, and sampled points (training only) |
-| `training_history.csv` | Per-epoch losses, learning rate, timing, and relative $L^2$ (training only) |
+| `training_history.csv` | Per-epoch losses, learning rate, timing, and relative *L*² (training only) |
 | `result.json` | Run status, configuration, device, and metrics |
 | `evaluation_fields.npz` | Coordinates, predicted field, inviscid reference, and absolute error |
 
