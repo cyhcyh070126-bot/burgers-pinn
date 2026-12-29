@@ -215,6 +215,12 @@ def exact_entropy_solution(x: Tensor, t: Tensor, config: TrainingConfig) -> Tens
     )
 
 
+def _grid_axis(start: float, end: float, count: int, device: torch.device) -> Tensor:
+    i = torch.arange(count, dtype=torch.float64, device="cpu")
+    axis = ((count - 1 - i) * start + i * end) / (count - 1)
+    return axis.to(device=device, dtype=torch.get_default_dtype())
+
+
 @torch.no_grad()
 def predict_in_batches(
     model: nn.Module, x: Tensor, t: Tensor, batch_size: int
@@ -223,7 +229,10 @@ def predict_in_batches(
     for start in range(0, x.shape[0], batch_size):
         stop = min(start + batch_size, x.shape[0])
         chunks.append(model(x[start:stop], t[start:stop]))
-    return torch.cat(chunks, dim=0)
+    prediction = torch.cat(chunks, dim=0)
+    if not torch.isfinite(prediction).all():
+        raise FloatingPointError("Nonfinite prediction on the evaluation grid.")
+    return prediction
 
 
 @torch.no_grad()
@@ -231,8 +240,8 @@ def relative_l2_on_fixed_grid(
     model: nn.Module, config: TrainingConfig, device: torch.device
 ) -> float:
     """A fixed-grid diagnostic; it never enters the optimizer or checkpoint rule."""
-    x_values = torch.linspace(config.x_min, config.x_max, 401, device=device)
-    t_values = torch.linspace(config.t_min, config.t_max, 81, device=device)
+    x_values = _grid_axis(config.x_min, config.x_max, 401, device)
+    t_values = _grid_axis(config.t_min, config.t_max, 81, device)
     t_grid, x_grid = torch.meshgrid(t_values, x_values, indexing="ij")
     x = x_grid.reshape(-1, 1)
     t = t_grid.reshape(-1, 1)
@@ -255,16 +264,14 @@ def cosine_learning_rate(optimizer_step: int, config: TrainingConfig) -> float:
     ) * (1.0 + math.cos(math.pi * progress))
 
 
-def estimate_level_crossing(x: np.ndarray, values: np.ndarray, level: float) -> float:
-    """Find the leftmost downward level crossing, with a transparent fallback."""
-    shifted = values - level
-    crossings = np.flatnonzero((shifted[:-1] >= 0.0) & (shifted[1:] <= 0.0))
+def estimate_level_crossing(x: np.ndarray, values: np.ndarray, level: float) -> float | None:
+    """Find the leftmost downward level crossing."""
+    left, right = values[:-1], values[1:]
+    crossings = np.flatnonzero((left >= level) & (right <= level) & (left > right))
     if crossings.size == 0:
-        return float(x[int(np.argmin(np.abs(shifted)))])
+        return None
     index = int(crossings[0])
     left_value, right_value = values[index], values[index + 1]
-    if math.isclose(left_value, right_value):
-        return float(x[index])
     fraction = (level - left_value) / (right_value - left_value)
     return float(x[index] + fraction * (x[index + 1] - x[index]))
 
@@ -274,12 +281,8 @@ def evaluate_final_model(
     model: nn.Module, config: TrainingConfig, device: torch.device
 ) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
     """Evaluate only after training; exact data are not fed back into training."""
-    x_values = torch.linspace(
-        config.x_min, config.x_max, config.evaluation_x_points, device=device
-    )
-    t_values = torch.linspace(
-        config.t_min, config.t_max, config.evaluation_t_points, device=device
-    )
+    x_values = _grid_axis(config.x_min, config.x_max, config.evaluation_x_points, device)
+    t_values = _grid_axis(config.t_min, config.t_max, config.evaluation_t_points, device)
     t_grid, x_grid = torch.meshgrid(t_values, x_values, indexing="ij")
     x_flat = x_grid.reshape(-1, 1)
     t_flat = t_grid.reshape(-1, 1)
@@ -303,12 +306,15 @@ def evaluate_final_model(
     shock_thicknesses: list[float] = []
     for t_value, profile in zip(t_np[1:], prediction_np[1:], strict=True):
         predicted_shock = estimate_level_crossing(x_np, profile, 0.5)
+        if predicted_shock is None:
+            continue
         shock_location_errors.append(
             abs(predicted_shock - config.shock_speed * float(t_value))
         )
         x_at_09 = estimate_level_crossing(x_np, profile, 0.9)
         x_at_01 = estimate_level_crossing(x_np, profile, 0.1)
-        shock_thicknesses.append(abs(x_at_01 - x_at_09))
+        if x_at_09 is not None and x_at_01 is not None and x_at_09 < predicted_shock < x_at_01:
+            shock_thicknesses.append(x_at_01 - x_at_09)
 
     metrics: dict[str, Any] = {
         "evaluation_grid": {
@@ -320,12 +326,18 @@ def evaluate_final_model(
         "relative_l2_fixed_grid": relative_l2,
         "mean_absolute_error_fixed_grid": float(np.mean(absolute_error)),
         "maximum_absolute_error_fixed_grid": float(np.max(absolute_error)),
-        "shock_location_definition": "leftmost downward crossing of u_hat=0.5; nearest-value fallback if absent",
-        "mean_shock_location_absolute_error": float(np.mean(shock_location_errors)),
-        "maximum_shock_location_absolute_error": float(np.max(shock_location_errors)),
+        "shock_location_definition": "leftmost downward crossing of u_hat=0.5",
+        "shock_location_count": len(shock_location_errors),
+        "mean_shock_location_absolute_error": (
+            float(np.mean(shock_location_errors)) if shock_location_errors else None
+        ),
+        "maximum_shock_location_absolute_error": max(shock_location_errors, default=None),
         "shock_thickness_definition": "absolute distance between u_hat=0.9 and u_hat=0.1 crossings",
-        "mean_predicted_shock_thickness": float(np.mean(shock_thicknesses)),
-        "maximum_predicted_shock_thickness": float(np.max(shock_thicknesses)),
+        "shock_thickness_count": len(shock_thicknesses),
+        "mean_predicted_shock_thickness": (
+            float(np.mean(shock_thicknesses)) if shock_thicknesses else None
+        ),
+        "maximum_predicted_shock_thickness": max(shock_thicknesses, default=None),
     }
     arrays = {
         "x": x_np,
